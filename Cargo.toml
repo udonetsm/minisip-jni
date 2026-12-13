@@ -9,3 +9,9 @@ resolver = "3"
 edition = "2024"
 version = "0.1.0"
 license = "MIT"
+
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
