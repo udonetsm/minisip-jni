@@ -1,0 +1,8 @@
+[package]
+name = "jni-lite"
+description = "Dependency-free JNI binding: raw table layout plus RAII helpers for strings, byte arrays, global references and method calls."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

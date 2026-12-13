@@ -1,0 +1,15 @@
+[package]
+name = "sip-jni"
+description = "JNI glue: exposes sip-core and sip-registration to a Java host through one opaque handle."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "sip_jni"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni-lite = { path = "../jni-lite" }
+sip-core = { git = "https://github.com/udonetsm/minisip-core" }
+sip-registration = { git = "https://github.com/udonetsm/minisip-core" }
