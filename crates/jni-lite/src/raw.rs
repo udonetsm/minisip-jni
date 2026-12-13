@@ -100,12 +100,12 @@ pub mod vm_slot {
 /// Reads function-table slot `idx` as the function pointer type `F`.
 ///
 /// # Safety
-/// `table` must be a valid JNI table and `F` the `extern "system" fn` type
-/// the specification gives for that slot.
+/// `table` must be a valid JNI table, `idx` must be within it, and `F` must be
+/// the `extern "system" fn` type the specification gives for that slot.
 pub unsafe fn slot<F: Copy>(table: *const *const c_void, idx: usize) -> F {
-    debug_assert_eq!(
-        core::mem::size_of::<F>(),
-        core::mem::size_of::<*const c_void>()
-    );
-    core::mem::transmute_copy(&*table.add(idx))
+    const {
+        assert!(core::mem::size_of::<F>() == core::mem::size_of::<*const c_void>());
+    }
+    // SAFETY: the caller guarantees `table`, `idx` and `F`.
+    unsafe { table.add(idx).cast::<F>().read() }
 }

@@ -45,7 +45,8 @@ impl Handle {
     /// `h` is 0 or a value from [`Handle::into_raw`] that is not destroyed yet.
     /// Only a shared reference is made; all mutation goes through `Cell`s.
     pub unsafe fn from_raw<'a>(h: i64) -> Option<&'a Handle> {
-        (h as usize as *const Handle).as_ref()
+        // SAFETY: the caller guarantees `h` is 0 or points to a live `Handle`.
+        unsafe { (h as usize as *const Handle).as_ref() }
     }
 
     /// Runs `f` with exclusive access. `None`: handle dead, call re-entered,
@@ -74,9 +75,12 @@ impl Handle {
     /// Same as [`Handle::from_raw`]; `h` must not be used afterwards.
     pub unsafe fn destroy(h: i64) -> bool {
         let p = h as usize as *mut Handle;
-        match p.as_ref() {
+        // SAFETY: the caller guarantees `h` is 0 or points to a live `Handle`.
+        match unsafe { p.as_ref() } {
             Some(x) if !x.busy.get() => {
-                let b = Box::from_raw(p);
+                // SAFETY: `p` comes from `Box::into_raw`, no call is running,
+                // and the caller never uses `h` again.
+                let b = unsafe { Box::from_raw(p) };
                 catch_unwind(AssertUnwindSafe(move || drop(b))).is_ok()
             }
             _ => false,
